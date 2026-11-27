@@ -8,6 +8,8 @@ Route::post('/user/login', 'App\Http\Controllers\UserAuthController@login');
 Route::middleware('auth:api')->group(function () {
     Route::post('/user/logout', 'App\Http\Controllers\UserAuthController@logout');
     Route::get('/user/details', 'App\Http\Controllers\UserAuthController@details');
+    Route::get('/user/notification-token', 'App\Http\Controllers\UserAuthController@getNotificationToken');
+    Route::post('/user/notification-token', 'App\Http\Controllers\UserAuthController@generateNotificationToken');
 
     Route::get('/cost-center', 'App\Http\Controllers\CostCenterController@list');
     Route::post('/cost-center', 'App\Http\Controllers\CostCenterController@create');

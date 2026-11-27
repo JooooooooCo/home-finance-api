@@ -89,4 +89,26 @@ class UserAuthController extends Controller
     {
         return $this->sendResponse($request->user());
     }
+
+    public function getNotificationToken(Request $request)
+    {
+        $user = Auth::user();
+        if (empty($user->notification_token)) {
+            $user->generateNotificationToken();
+        }
+
+        return $this->sendResponse([
+            'notification_token' => $user->notification_token,
+        ], 'Notification token retrieved');
+    }
+
+    public function generateNotificationToken(Request $request)
+    {
+        $user = Auth::user();
+        $token = $user->generateNotificationToken();
+
+        return $this->sendResponse([
+            'notification_token' => $token,
+        ], 'New notification token generated');
+    }
 }

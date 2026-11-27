@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'current_cost_center_id',
+        'notification_token',
     ];
 
     /**
@@ -50,5 +51,17 @@ class User extends Authenticatable
     public function costCenters()
     {
         return $this->belongsToMany(CostCenter::class);
+    }
+
+    public function cashflowNotifications()
+    {
+        return $this->hasMany(\App\Models\CashFlow\CashFlowNotification::class);
+    }
+
+    public function generateNotificationToken(): string
+    {
+        $this->notification_token = \Illuminate\Support\Str::random(60);
+        $this->save();
+        return $this->notification_token;
     }
 }

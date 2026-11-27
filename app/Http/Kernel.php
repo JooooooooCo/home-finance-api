@@ -64,5 +64,6 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'verify.tenant.header' => \App\Http\Middleware\VerifyTenantHeader::class,
+        'auth.notification_token' => \App\Http\Middleware\AuthorizeNotificationToken::class,
     ];
 }
