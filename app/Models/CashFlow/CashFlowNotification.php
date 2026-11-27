@@ -17,6 +17,7 @@ class CashFlowNotification extends Model
     protected $fillable = [
         'user_id',
         'cost_center_id',
+        'payment_type_id',
         'package_name',
         'app_name',
         'title',
@@ -33,6 +34,7 @@ class CashFlowNotification extends Model
     protected $casts = [
         'raw_payload' => 'array',
         'notification_timestamp' => 'integer',
+        'payment_type_id' => 'integer',
     ];
 
     public function user()
@@ -43,5 +45,10 @@ class CashFlowNotification extends Model
     public function costCenter()
     {
         return $this->belongsTo(CostCenter::class);
+    }
+
+    public function paymentType()
+    {
+        return $this->belongsTo(\App\Models\Settings\PaymentType::class);
     }
 }

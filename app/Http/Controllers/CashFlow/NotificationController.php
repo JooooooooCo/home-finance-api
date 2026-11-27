@@ -35,10 +35,51 @@ class NotificationController extends Controller
         }
 
         $user = Auth::user();
+        $costCenterId = $user->tenant_id ?? $user->current_cost_center_id;
+
+        // Auto-match payment type from configured notification app mappings
+        $paymentTypeId = null;
+        if ($costCenterId) {
+            $mappings = \App\Models\Settings\NotificationAppMapping::withoutGlobalScopes()
+                ->where('cost_center_id', $costCenterId)
+                ->where('package_name', $request->input('packageName'))
+                ->where('is_active', true)
+                ->get();
+
+            if ($mappings->isNotEmpty()) {
+                $content = mb_strtolower(
+                    ($request->input('title') ?? '') . ' ' .
+                    ($request->input('text') ?? '') . ' ' .
+                    ($request->input('bigText') ?? '')
+                );
+                $matched = null;
+
+                foreach ($mappings as $mapping) {
+                    if (!empty($mapping->keywords)) {
+                        $keywords = array_filter(array_map('trim', explode(',', mb_strtolower($mapping->keywords))));
+                        foreach ($keywords as $kw) {
+                            if ($kw !== '' && str_contains($content, $kw)) {
+                                $matched = $mapping;
+                                break 2;
+                            }
+                        }
+                    }
+                }
+
+                if (!$matched) {
+                    $matched = $mappings->first(fn($m) => empty($m->keywords)) ?? $mappings->first();
+                }
+
+                if ($matched) {
+                    $paymentTypeId = $matched->payment_type_id;
+                }
+            }
+        }
 
         $notification = CashFlowNotification::create([
             'user_id' => $user->id,
-            'cost_center_id' => $user->tenant_id ?? $user->current_cost_center_id,
+            'cost_center_id' => $costCenterId,
+            'payment_type_id' => $paymentTypeId,
             'package_name' => $request->input('packageName'),
             'app_name' => $request->input('appName'),
             'title' => $request->input('title'),
@@ -51,6 +92,8 @@ class NotificationController extends Controller
             'raw_payload' => $request->all(),
             'status' => 'pending',
         ]);
+
+        $notification->load('paymentType');
 
         return $this->sendResponse($notification, 'Success, notification recorded');
     }

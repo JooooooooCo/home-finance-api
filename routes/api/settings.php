@@ -28,5 +28,11 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/settings/sub-category/{id}', 'App\Http\Controllers\Settings\SubCategoryController@get');
         Route::put('/settings/sub-category/{id}', 'App\Http\Controllers\Settings\SubCategoryController@update');
         Route::delete('/settings/sub-category/{id}', 'App\Http\Controllers\Settings\SubCategoryController@delete');
+
+        Route::get('/settings/notification-app-mapping', 'App\Http\Controllers\Settings\NotificationAppMappingController@list');
+        Route::post('/settings/notification-app-mapping', 'App\Http\Controllers\Settings\NotificationAppMappingController@create');
+        Route::get('/settings/notification-app-mapping/{id}', 'App\Http\Controllers\Settings\NotificationAppMappingController@get');
+        Route::put('/settings/notification-app-mapping/{id}', 'App\Http\Controllers\Settings\NotificationAppMappingController@update');
+        Route::delete('/settings/notification-app-mapping/{id}', 'App\Http\Controllers\Settings\NotificationAppMappingController@delete');
     });
 });
