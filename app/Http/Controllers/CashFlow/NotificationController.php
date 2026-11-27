@@ -108,7 +108,8 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
 
-        $query = CashFlowNotification::where('user_id', $user->id);
+        $query = CashFlowNotification::with('paymentType')
+            ->where('user_id', $user->id);
 
         if (!empty($user->tenant_id)) {
             $query->where('cost_center_id', $user->tenant_id);
@@ -125,7 +126,20 @@ class NotificationController extends Controller
         $perPage = (int) $request->query('per_page', 20);
         $notifications = $query->orderBy('notification_timestamp', 'desc')->paginate($perPage);
 
-        return $this->sendResponse($notifications, 'Notifications collection');
+        $countsBase = CashFlowNotification::where('user_id', $user->id)
+            ->when($user->tenant_id, fn($q) => $q->where('cost_center_id', $user->tenant_id));
+
+        $counts = [
+            'pending' => (clone $countsBase)->where('status', 'pending')->count(),
+            'processed' => (clone $countsBase)->where('status', 'processed')->count(),
+            'ignored' => (clone $countsBase)->where('status', 'ignored')->count(),
+            'total' => (clone $countsBase)->count(),
+        ];
+
+        return $this->sendResponse([
+            'notifications' => $notifications,
+            'counts' => $counts,
+        ], 'Notifications collection');
     }
 
     /**
@@ -138,7 +152,9 @@ class NotificationController extends Controller
     public function get(Request $request, $id)
     {
         $user = Auth::user();
-        $notification = CashFlowNotification::where('user_id', $user->id)->find($id);
+        $notification = CashFlowNotification::with('paymentType')
+            ->where('user_id', $user->id)
+            ->find($id);
 
         if (!$notification) {
             return $this->sendError('Notification not found', 404);
@@ -165,7 +181,9 @@ class NotificationController extends Controller
         }
 
         $user = Auth::user();
-        $notification = CashFlowNotification::where('user_id', $user->id)->find($id);
+        $notification = CashFlowNotification::with('paymentType')
+            ->where('user_id', $user->id)
+            ->find($id);
 
         if (!$notification) {
             return $this->sendError('Notification not found', 404);
@@ -174,5 +192,26 @@ class NotificationController extends Controller
         $notification->update(['status' => $request->input('status')]);
 
         return $this->sendResponse($notification, 'Notification status updated');
+    }
+
+    /**
+     * Delete a notification record.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function delete(Request $request, $id)
+    {
+        $user = Auth::user();
+        $notification = CashFlowNotification::where('user_id', $user->id)->find($id);
+
+        if (!$notification) {
+            return $this->sendError('Notification not found', 404);
+        }
+
+        $notification->delete();
+
+        return $this->sendResponse([], 'Notification deleted');
     }
 }

@@ -20,6 +20,7 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/cashflow/notifications', 'App\Http\Controllers\CashFlow\NotificationController@list');
         Route::get('/cashflow/notifications/{id}', 'App\Http\Controllers\CashFlow\NotificationController@get');
         Route::patch('/cashflow/notifications/{id}/status', 'App\Http\Controllers\CashFlow\NotificationController@updateStatus');
+        Route::delete('/cashflow/notifications/{id}', 'App\Http\Controllers\CashFlow\NotificationController@delete');
     });
 });
 
